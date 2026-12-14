@@ -3,30 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emploi du temps – Gabin MYOUX</title>
+<title>Emploi du temps – 2nde 10</title>
 <style>
-:root{--bg:#f4f5fa;--card:#fff;--fg:#1b1f2a;--mut:#6b7280;--line:#e2e5ee;--acc:#4f46e5;--S:55%;--L:85%;--cf:#1b1f2a;--perm:#d9f5e8;--permfg:#0b6b49}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#181c25;--fg:#e8eaf0;--mut:#9aa3b2;--line:#2a3040;--acc:#8b93ff;--S:32%;--L:27%;--cf:#f1f3f8;--perm:#12372c;--permfg:#86efac}}
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--fg:#1b1f2a;--mut:#6b7280;--line:#e4e7f0;--acc:#4f46e5;--perm:#dcf6ea;--permfg:#0b6b49}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 40px}
-main{max-width:1000px;margin:auto}
-h1{margin:0;font-size:26px}
-.lead{color:var(--mut);margin:4px 0 18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:22px 14px 44px}
+main{max-width:1020px;margin:auto}
+h1{margin:0;font-size:28px;letter-spacing:-.5px}
+.lead{color:var(--mut);margin:4px 0 16px}
+.status{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.status.live{border-left-color:#ef4444}.status.perm{border-left-color:#10b981}.status.next{border-left-color:var(--acc)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.live .dot{background:#ef4444;animation:p 1.4s infinite}.perm .dot{background:#10b981}.next .dot{background:var(--acc)}
+@keyframes p{50%{opacity:.25}}
+.status b{display:block;font-size:16px}.status span{color:var(--mut);font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(20,25,50,.05)}
 .card h3{margin:0;font-size:16px}
 .sub{margin:2px 0 12px;color:var(--mut);font-size:13px}
-.nums{display:flex;gap:20px}
-.nums b{display:block;font-size:26px;letter-spacing:-.5px}
+.nums{display:flex;gap:26px}
+.nums b{display:block;font-size:28px;letter-spacing:-.5px;line-height:1.1}
 .nums span{font-size:12px;color:var(--mut)}
 .pm b{color:var(--permfg)}
-.foot{margin:12px 0 0;font-size:12.5px;color:var(--mut)}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 10px}
+.prog{height:6px;border-radius:6px;background:var(--line);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.foot{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:24px 0 10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--card);color:var(--fg);padding:7px 14px;font:inherit;cursor:pointer}
+.seg button{border:0;background:#fff;color:var(--fg);padding:7px 14px;font:inherit;cursor:pointer}
 .seg button.on{background:var(--acc);color:#fff}
 label{font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
-select,input[type=date]{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+input[type=date]{font:inherit;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
 .tot{margin:0 0 10px;color:var(--mut);font-size:13.5px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
 .tt{display:grid;grid-template-columns:44px repeat(5,minmax(112px,1fr));gap:6px;min-width:660px}
@@ -35,41 +42,38 @@ select,input[type=date]{font:inherit;background:var(--card);color:var(--fg);bord
 .hd.today{color:var(--acc)}
 .axis,.col{position:relative}
 .axis span{position:absolute;right:4px;font-size:11px;color:var(--mut);transform:translateY(-6px)}
-.col{border-radius:10px;background:repeating-linear-gradient(var(--card) 0 53px,var(--line) 53px 54px)}
+.col{border-radius:10px;background:repeating-linear-gradient(#fff 0 53px,var(--line) 53px 54px)}
 .col.today{outline:2px solid var(--acc);outline-offset:1px}
-.b{position:absolute;left:2px;right:2px;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;overflow:hidden;background:hsl(var(--h) var(--S) var(--L));color:var(--cf)}
+.b{position:absolute;left:2px;right:2px;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;overflow:hidden;background:hsl(var(--h) 60% 86%);color:#1b1f2a}
 .b b{display:block;font-size:12.5px}
 .b i{opacity:.8}
 .b em{position:absolute;top:4px;right:5px;font-style:normal;font-size:10px;font-weight:700;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .p{position:absolute;left:2px;right:2px;border-radius:9px;background:var(--perm);color:var(--permfg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;border:1px dashed var(--permfg)}
-.mid{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
 .now{position:absolute;left:-2px;right:-2px;height:2px;background:#ef4444;z-index:3}
-.notes{margin-top:20px;color:var(--mut);font-size:13px}
+.notes{margin-top:20px;color:var(--mut);font-size:13px;padding-left:20px}
 .notes li{margin:3px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>Emploi du temps – Gabin MYOUX</h1>
-<p class="lead">Lycée Vincent Van Gogh · 2026-2027 · heures de cours et de perm restantes</p>
+<h1>Emploi du temps – 2nde 10</h1>
+<p class="lead">Lycée Vincent Van Gogh · 2026-2027 · mis à jour automatiquement</p>
 
+<div class="status" id="status"></div>
 <div class="cards" id="cards"></div>
 
 <div class="bar">
   <div class="seg" id="view"><button data-q="1">Semaine Q1</button><button data-q="2">Semaine Q2</button></div>
-  <label>Cette semaine, c’est la
-    <select id="cq"><option value="1">Q1</option><option value="2">Q2</option></select></label>
-  <label><input type="checkbox" id="midi"> Compter la pause midi en perm</label>
-  <label>Dernier jour de cours <input type="date" id="end"></label>
+  <label>Dernier jour de cours <input type="date" id="end" value="2027-07-02"></label>
 </div>
 <p class="tot" id="tot"></p>
 <div class="wrap"><div class="tt" id="tt"></div></div>
 
 <ul class="notes">
-  <li><b>Cours</b> : durée réelle de chaque cours (créneaux de 55 min). <b>Perm</b> : créneaux libres entre le premier et le dernier cours de la journée (le matin avant le 1er cours et le soir après le dernier ne comptent pas).</li>
-  <li>Q1 / Q2 : semaines en alternance. La page suppose que la semaine de la rentrée était Q1 ; si ce n’est pas le cas, corrige avec le menu « Cette semaine, c’est la… » (retenu sur ton appareil).</li>
+  <li><b>Cours</b> : durée réelle de chaque cours (créneaux de 55 min). <b>Perm</b> : créneaux libres entre le premier et le dernier cours de la journée, pause déjeuner (12h10–13h05) comprise quand elle tombe entre deux cours.</li>
+  <li>Q1 / Q2 : semaines en alternance, la semaine du 14 décembre 2026 étant Q2. Le décompte continue de la même façon après chaque période de vacances.</li>
   <li>Calendrier zone C : Toussaint 17/10–1/11, Noël 19/12–3/01, hiver 6–21/02, printemps 3–18/04, fériés 11/11, 29/03, Ascension 6/05 (+ pont du 7/05, supposé), 17/05. Fin des cours par défaut : vendredi 2 juillet 2027 (modifiable, en seconde ça finit souvent plus tôt).</li>
-  <li>Mardi matin, Physique-Chimie et SVT (labos) sont comptés 1 h 30 chacun.</li>
+  <li>Mardi matin, Physique-chimie et SVT (labos) sont comptés 1 h 30 chacun.</li>
 </ul>
 </main>
 
@@ -100,10 +104,8 @@ const C=[
  [4,850,965,110,"eps","",0],[4,980,1035,55,"ma","D011",0]];
 const VAC=[["2026-10-17","2026-11-01","Toussaint"],["2026-12-19","2027-01-03","Noël"],["2027-02-06","2027-02-21","Hiver"],["2027-04-03","2027-04-18","Printemps"],["2027-07-03","2027-09-01","Été"]];
 const HOL=["2026-11-11","2027-03-29","2027-05-06","2027-05-07","2027-05-17"];
-
-let P={};try{P=JSON.parse(localStorage.getItem("edt")||"{}")}catch(e){}
-let anchor=P.a||{d:"2026-08-31",q:1},midi=!!P.m,end=P.e||"2027-07-02",vq=null;
-const save=()=>{try{localStorage.setItem("edt",JSON.stringify({a:anchor,m:midi,e:end}))}catch(e){}};
+const ANCHOR={d:"2026-12-14",q:2}; // semaine du 14/12/2026 = Q2
+let end="2027-07-02",vq=null;
 
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -120,12 +122,12 @@ function isSchool(d){
 }
 const hasSchool=m=>[0,1,2,3,4].some(i=>isSchool(add(m,i)));
 function idx(m){let n=0;for(let w=pd("2026-08-31");w<m;w=add(w,7))if(hasSchool(w))n++;return n}
-const qOf=m=>Math.abs(idx(m)-idx(pd(anchor.d)))%2==0?anchor.q:3-anchor.q;
+const qOf=m=>Math.abs(idx(m)-idx(pd(ANCHOR.d)))%2==0?ANCHOR.q:3-ANCHOR.q;
 const courses=(dw,q)=>C.filter(c=>c[0]==dw&&(!c[6]||c[6]==q));
 function permSlots(dw,q){
  const cs=courses(dw,q);if(!cs.length)return[];
  const a=Math.min(...cs.map(c=>c[1])),b=Math.max(...cs.map(c=>c[2]));
- return S.map((s,i)=>i).filter(i=>S[i][0]>=a&&S[i][1]<=b&&(midi||i!=4)&&!cs.some(c=>c[1]<S[i][1]&&c[2]>S[i][0]));
+ return S.map((s,i)=>i).filter(i=>S[i][0]>=a&&S[i][1]<=b&&!cs.some(c=>c[1]<S[i][1]&&c[2]>S[i][0]));
 }
 const lf=(a,b,len,nm)=>nm==="past"?0:nm===null?len:nm>=b?0:nm<=a?len:len*(b-nm)/(b-a);
 
@@ -144,45 +146,66 @@ function range(a,b,now,td){
 }
 const pos=m=>{for(let i=0;i<S.length;i++){if(m<=S[i][1])return m>=S[i][0]?i+(m-S[i][0])/(S[i][1]-S[i][0]):i}return S.length};
 
-function card(t,sub,r,foot){
- return `<div class="card"><h3>${t}</h3><p class="sub">${sub}</p><div class="nums"><div><b>${fmt(r.cl)}</b><span>de cours restantes</span></div><div class="pm"><div><b>${fmt(r.pl)}</b><span>de perm restantes</span></div></div></div><p class="foot">${foot}</p></div>`;
+function card(t,sub,r,foot,prog){
+ return `<div class="card"><h3>${t}</h3><p class="sub">${sub}</p><div class="nums"><div><b>${fmt(r.cl)}</b><span>de cours restantes</span></div><div class="pm"><b>${fmt(r.pl)}</b><span>de perm restantes</span></div></div>${prog===null?"":`<div class="prog"><i style="width:${Math.round(prog*100)}%"></i></div>`}<p class="foot">${foot}</p></div>`;
+}
+
+function status(now,td){
+ const nm=now.getHours()*60+now.getMinutes(),nom=c=>SUB[c[4]][0]+(c[5]?" ("+c[5]+")":"");
+ let cs=[];
+ if(isSchool(td)){
+  const q=qOf(mon(td)),dw=td.getDay()-1,ps=permSlots(dw,q);cs=courses(dw,q);
+  const cur=cs.find(c=>c[1]<=nm&&nm<c[2]);
+  if(cur)return["live","En cours : "+nom(cur),`jusqu’à ${tm(cur[2])} · encore ${cur[2]-nm} min`];
+  const pi=ps.find(i=>S[i][0]<=nm&&nm<S[i][1]);
+  if(pi!==undefined)return["perm","Perm",`jusqu’à ${tm(S[pi][1])} · encore ${S[pi][1]-nm} min`];
+  const nx=cs.filter(c=>c[1]>nm).sort((a,b)=>a[1]-b[1])[0];
+  if(nx)return["next","Prochain cours : "+nom(nx),`à ${tm(nx[1])} · dans ${nx[1]-nm} min`];
+ }
+ for(let i=1;i<=30;i++){
+  const d=add(td,i);if(!isSchool(d))continue;
+  const f=courses(d.getDay()-1,qOf(mon(d))).sort((a,b)=>a[1]-b[1])[0];
+  if(f)return["off","Plus de cours pour l’instant",`Prochain : ${nom(f)}, ${d.toLocaleDateString("fr-FR",{weekday:"long"})} ${dl(d)} à ${tm(f[1])}`];
+ }
+ return["off","Fin des cours",""];
 }
 
 function update(){
  const now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  let ref=mon(td);if(td.getDay()==0||td.getDay()==6)ref=add(ref,7);
  while(!hasSchool(ref)&&ref<pd(end))ref=add(ref,7);
- const from=td<ref?ref:td,curQ=qOf(ref);
- $("#cq").value=curQ;$("#midi").checked=midi;$("#end").value=end;
+ const curQ=qOf(ref);
  if(!vq)vq=curQ;
+
+ const st=status(now,td);
+ $("#status").className="status "+st[0];
+ $("#status").innerHTML=`<div class="dot"></div><div><b>${st[1]}</b><span>${st[2]}</span></div>`;
 
  const wk=range(ref,add(ref,4),now,td);
  const isNow=iso(mon(td))==iso(ref)&&td.getDay()>0&&td.getDay()<6;
  const nv=VAC.find(v=>iso(td)<v[0]);
  const toV=nv?add(pd(nv[0]),-1):pd(end);
- const rv=range(ref,toV,now,td),ry=range(ref,pd(end),now,td);
- const jr=r=>r.nl+" jour"+(r.nl>1?"s":"")+" de cours restant"+(r.nl>1?"s":"");
+ const rv=range(ref,toV,now,td),ry=range(pd("2026-09-01"),pd(end),now,td);
+ const jr=r=>r.nl+" jour"+(r.nl>1?"s":"");
  $("#cards").innerHTML=
-  card(isNow?"Cette semaine":"Semaine du "+dl(ref),"Semaine Q"+curQ,wk,"sur "+fmt(wk.c)+" de cours et "+fmt(wk.p)+" de perm au total")+
-  card(nv?"Jusqu’aux vacances de "+nv[2]:"Jusqu’à la fin des cours","jusqu’au "+dl(add(toV,0))+" · "+jr(rv).split(" de cours")[0],rv,"sur "+fmt(rv.c)+" de cours · semaine en cours incluse")+
-  card("Jusqu’aux grandes vacances","jusqu’au "+dl(pd(end))+" · "+jr(ry).split(" de cours")[0],ry,"sur "+fmt(ry.c)+" de cours · semaine en cours incluse");
+  card(isNow?"Cette semaine":"Semaine du "+dl(ref),"Semaine Q"+curQ,wk,"sur "+fmt(wk.c)+" de cours et "+fmt(wk.p)+" de perm au total",wk.c?1-wk.cl/wk.c:0)+
+  card(nv?"Jusqu’aux vacances de "+nv[2]:"Jusqu’à la fin des cours","jusqu’au "+dl(toV)+" · "+jr(rv)+" de cours",rv,"sur "+fmt(rv.c)+" de cours, semaine en cours incluse",null)+
+  card("Jusqu’aux grandes vacances","jusqu’au "+dl(pd(end))+" · "+jr(ry)+" de cours",ry,"année faite à "+Math.round((1-ry.cl/ry.c)*100)+" %",1-ry.cl/ry.c);
 
  document.querySelectorAll("#view button").forEach(b=>b.classList.toggle("on",+b.dataset.q==vq));
- let tc=0,tp=0,html='<div></div>';
- const wkMon=ref;
+ let tc=0,tp=0,html="<div></div>";
  for(let i=0;i<5;i++){
   const cs=courses(i,vq),ps=permSlots(i,vq),c=cs.reduce((s,x)=>s+x[3],0),p=ps.length*55;
   tc+=c;tp+=p;
-  const isT=iso(add(wkMon,i))==iso(td)&&vq==curQ;
+  const isT=iso(add(ref,i))==iso(td)&&vq==curQ;
   html+=`<div class="hd${isT?" today":""}">${DAYS[i]}<small>${fmt(c)} · perm ${fmt(p)}</small></div>`;
  }
  html+=`<div class="axis" style="height:${S.length*H}px">${S.map((s,i)=>`<span style="top:${i*H}px">${tm(s[0])}</span>`).join("")}</div>`;
  for(let i=0;i<5;i++){
-  const isT=iso(add(wkMon,i))==iso(td)&&vq==curQ;
+  const isT=iso(add(ref,i))==iso(td)&&vq==curQ;
   const cs=courses(i,vq),ps=permSlots(i,vq);
   let h=`<div class="col${isT?" today":""}" style="height:${S.length*H}px">`;
-  if(!ps.includes(4))h+=`<div class="mid" style="top:${4*H}px;height:${H}px">pause midi</div>`;
-  ps.forEach(k=>h+=`<div class="p" style="top:${k*H+2}px;height:${H-4}px">Perm</div>`);
+  ps.forEach(k=>h+=`<div class="p" style="top:${k*H+2}px;height:${H-4}px">${k==4?"Perm · déj.":"Perm"}</div>`);
   cs.forEach(c=>{
    const t=pos(c[1])*H+1,ht=(pos(c[2])-pos(c[1]))*H-2,s=SUB[c[4]];
    h+=`<div class="b" style="--h:${s[1]};top:${t}px;height:${ht}px" title="${s[0]} – ${s[2]}"><b>${s[0]}</b>${c[5]?`<i>${c[5]}</i>`:""}${ht>=95?`<br><i>${s[2]}</i>`:""}${c[6]?`<em>Q${c[6]}</em>`:""}</div>`;
@@ -191,16 +214,13 @@ function update(){
   html+=h+"</div>";
  }
  $("#tt").innerHTML=html;
- $("#tot").textContent=`Semaine Q${vq} : ${fmt(tc)} de cours · ${fmt(tp)} de perm${midi?" (pause midi incluse)":""}`;
+ $("#tot").textContent=`Semaine Q${vq} : ${fmt(tc)} de cours · ${fmt(tp)} de perm (pause déjeuner comprise)`;
 }
 
 document.querySelectorAll("#view button").forEach(b=>b.onclick=()=>{vq=+b.dataset.q;update()});
-$("#cq").onchange=e=>{const now=new Date();let r=mon(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
- if(now.getDay()==0||now.getDay()==6)r=add(r,7);while(!hasSchool(r)&&r<pd(end))r=add(r,7);
- anchor={d:iso(r),q:+e.target.value};vq=null;save();update()};
-$("#midi").onchange=e=>{midi=e.target.checked;save();update()};
-$("#end").onchange=e=>{if(e.target.value){end=e.target.value;save();update()}};
+$("#end").onchange=e=>{if(e.target.value){end=e.target.value;update()}};
 update();
+setInterval(update,30000);
 </script>
 </body>
 </html>
