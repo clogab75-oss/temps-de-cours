@@ -21,7 +21,7 @@ select,input[type=date]{font:inherit;background:#fff;color:var(--fg);border:1px 
 #warn{color:#b45309;font-size:13px;margin:0 0 10px}
 .today{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,25,50,.05)}
 .th{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.th h2{margin:0;font-size:16px;text-transform:capitalize}.th span{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.th h2{margin:0;font-size:16px}.th h2::first-letter{text-transform:uppercase}.th span{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
 .lab{margin-top:10px;font-weight:600;color:var(--mut)}.lab.c{color:#dc2626}.lab.p{color:var(--permfg)}
 .big{font-size:38px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15}
 .cap{color:var(--mut);font-size:13.5px}
@@ -65,7 +65,7 @@ label{font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
 .b{position:absolute;left:2px;right:2px;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;overflow:hidden;background:hsl(var(--h) 60% 86%);color:#1b1f2a}
 .b b{display:block;font-size:12.5px}.b i{opacity:.8}
 .b em{position:absolute;top:4px;right:5px;font-style:normal;font-size:10px;font-weight:700;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 3px}
-.p{position:absolute;left:2px;right:2px;border-radius:9px;background:var(--perm);color:var(--permfg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;border:1px dashed var(--permfg)}
+.pg{position:absolute;left:2px;right:2px;border-radius:9px;background:var(--perm);color:var(--permfg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;border:1px dashed var(--permfg)}
 .now{position:absolute;left:-2px;right:-2px;height:2px;background:#ef4444;z-index:3}
 .notes{margin-top:20px;color:var(--mut);font-size:13px;padding-left:20px}.notes li{margin:3px 0}
 </style>
@@ -297,7 +297,7 @@ function update(){
  for(let i=0;i<5;i++){
   const isT=iso(add(ref,i))==iso(td)&&vq==curQ;
   let h=`<div class="col${isT?" today":""}" style="height:${S.length*H}px">`;
-  permSlots(i,vq).forEach(k=>h+=`<div class="p" style="top:${k*H+2}px;height:${H-4}px">Perm</div>`);
+  permSlots(i,vq).forEach(k=>h+=`<div class="pg" style="top:${k*H+2}px;height:${H-4}px">Perm</div>`);
   courses(i,vq).forEach(c=>{
    const t=pos(c[1])*H+1,ht=(pos(c[2])-pos(c[1]))*H-2;
    h+=`<div class="b" style="--h:${c[8]};top:${t}px;height:${ht}px" title="${c[4]} – ${c[7]}"><b>${c[4]}</b>${c[5]?`<i>${c[5]}</i>`:""}${ht>=95&&c[7]?`<br><i>${c[7]}</i>`:""}${c[6]?`<em>Q${c[6]}</em>`:""}</div>`;
