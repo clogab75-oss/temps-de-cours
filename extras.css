@@ -1,0 +1,31 @@
+/* Thème sombre + petits ajouts — à charger après le <style> de index.html */
+#theme{font-weight:600;border:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1020;--card:#171a2e;--fg:#e6e8f5;--mut:#9aa1bd;--line:#2a2f4a;--acc:#8b87ff;--perm:#12382c;--permfg:#6ee7b7;--red:#f87171}
+[data-theme=dark] body{background:radial-gradient(1200px 500px at 50% -120px,#232a5e 0,transparent 70%),var(--bg)}
+[data-theme=dark] select,[data-theme=dark] input[type=date]{background:#20243b;color:var(--fg)}
+[data-theme=dark] #warn{color:#fbbf24}
+[data-theme=dark] .rt{stroke:#2a2f4a}
+[data-theme=dark] .pill{background:#262b4d}
+[data-theme=dark] .pill.c{background:#4a1d24;color:#fca5a5}
+[data-theme=dark] .pill.p{background:var(--perm)}
+[data-theme=dark] .pill.z{background:#23273d}
+[data-theme=dark] .th span{background:#2a2f4a}
+[data-theme=dark] .tile{background:#1f2340}
+[data-theme=dark] .tile.t2{background:#3a1a26}
+[data-theme=dark] .tile.t2 b{color:#fda4af}
+[data-theme=dark] .tile.t3{background:#12332a}
+[data-theme=dark] .tl,[data-theme=dark] .prog{background:#23273d}
+[data-theme=dark] .tl i.c{background:hsl(var(--h) 45% 42%)}
+[data-theme=dark] .tl i.p{background:#0f6e50}
+[data-theme=dark] .er{background:#1d2138}
+[data-theme=dark] .er.ep{background:#12302a}
+[data-theme=dark] .er .st{background:#171a2e}
+[data-theme=dark] .er.live{background:#3a1a26}
+[data-theme=dark] .seg{background:#1f2340}
+[data-theme=dark] .seg button.on{background:#2f3560;color:#c7c5ff}
+[data-theme=dark] .col{background:repeating-linear-gradient(#1a1e34 0 53px,var(--line) 53px 54px)}
+[data-theme=dark] .b{background:hsl(var(--h) 35% 24%);color:#eceefb;border-left-color:hsl(var(--h) 55% 55%)}
+[data-theme=dark] .pg{border-color:#10b981}
+[data-theme=dark] .hd.today{color:#0e1020}
+[data-theme=dark] .hd.today small{color:rgba(14,16,32,.75)}
+[data-theme=dark] code{color:#c7c5ff}
