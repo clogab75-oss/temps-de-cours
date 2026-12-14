@@ -3,20 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emploi du temps – 2nde 10</title>
+<title>Emploi du temps</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--fg:#1b1f2a;--mut:#6b7280;--line:#e4e7f0;--acc:#4f46e5;--perm:#dcf6ea;--permfg:#0b6b49}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:22px 14px 44px}
 main{max-width:1020px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:28px;letter-spacing:-.5px}
 .lead{color:var(--mut);margin:4px 0 16px}
-.status{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--mut);border-radius:14px;padding:12px 16px;margin-bottom:14px}
-.status.live{border-left-color:#ef4444}.status.perm{border-left-color:#10b981}.status.next{border-left-color:var(--acc)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
-.live .dot{background:#ef4444;animation:p 1.4s infinite}.perm .dot{background:#10b981}.next .dot{background:var(--acc)}
-@keyframes p{50%{opacity:.25}}
-.status b{display:block;font-size:16px}.status span{color:var(--mut);font-size:13.5px}
+select,input[type=date]{font:inherit;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+#cls{font-weight:600;min-width:150px}
+.pick{display:flex;gap:10px;align-items:center}
+.pick label.f{cursor:pointer;color:var(--acc);font-size:13px;text-decoration:underline}
+.pick input[type=file]{display:none}
+#warn{color:#b45309;font-size:13px;margin:0 0 10px}
+.today{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,25,50,.05)}
+.th{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.th h2{margin:0;font-size:16px;text-transform:capitalize}.th span{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.lab{margin-top:10px;font-weight:600;color:var(--mut)}.lab.c{color:#dc2626}.lab.p{color:var(--permfg)}
+.big{font-size:38px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.15}
+.cap{color:var(--mut);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0}
+.chips b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.chips span{font-size:12px;color:var(--mut)}
+.chips .pm b{color:var(--permfg)}
+.tl{position:relative;height:30px;background:var(--line);border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.tl i{position:absolute;top:0;bottom:0;border-right:1px solid #fff}
+.tl i.c{background:hsl(var(--h) 60% 80%)}.tl i.p{background:var(--perm)}
+.tl u{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;z-index:2}
+.ev>div{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ev em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;min-width:96px}
+.ev small{color:var(--mut)}.ev span{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+.ev .on{color:#dc2626;font-weight:600}.ev .p b{color:var(--permfg)}.ev .done{opacity:.45}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(20,25,50,.05)}
 .card h3{margin:0;font-size:16px}
@@ -33,7 +52,6 @@ h1{margin:0;font-size:28px;letter-spacing:-.5px}
 .seg button{border:0;background:#fff;color:var(--fg);padding:7px 14px;font:inherit;cursor:pointer}
 .seg button.on{background:var(--acc);color:#fff}
 label{font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
-input[type=date]{font:inherit;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
 .tot{margin:0 0 10px;color:var(--mut);font-size:13.5px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
 .tt{display:grid;grid-template-columns:44px repeat(5,minmax(112px,1fr));gap:6px;min-width:660px}
@@ -45,73 +63,136 @@ input[type=date]{font:inherit;background:#fff;color:var(--fg);border:1px solid v
 .col{border-radius:10px;background:repeating-linear-gradient(#fff 0 53px,var(--line) 53px 54px)}
 .col.today{outline:2px solid var(--acc);outline-offset:1px}
 .b{position:absolute;left:2px;right:2px;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;overflow:hidden;background:hsl(var(--h) 60% 86%);color:#1b1f2a}
-.b b{display:block;font-size:12.5px}
-.b i{opacity:.8}
+.b b{display:block;font-size:12.5px}.b i{opacity:.8}
 .b em{position:absolute;top:4px;right:5px;font-style:normal;font-size:10px;font-weight:700;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .p{position:absolute;left:2px;right:2px;border-radius:9px;background:var(--perm);color:var(--permfg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;border:1px dashed var(--permfg)}
 .now{position:absolute;left:-2px;right:-2px;height:2px;background:#ef4444;z-index:3}
-.notes{margin-top:20px;color:var(--mut);font-size:13px;padding-left:20px}
-.notes li{margin:3px 0}
+.notes{margin-top:20px;color:var(--mut);font-size:13px;padding-left:20px}.notes li{margin:3px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>Emploi du temps – 2nde 10</h1>
+<div class="top"><h1>Emploi du temps</h1>
+ <div class="pick"><select id="cls" aria-label="Classe"></select><label class="f">Ouvrir un PDF<input type="file" id="file" accept="application/pdf"></label></div></div>
 <p class="lead">Lycée Vincent Van Gogh · 2026-2027 · mis à jour automatiquement</p>
-
-<div class="status" id="status"></div>
+<p id="warn"></p>
+<section class="today" id="today"></section>
 <div class="cards" id="cards"></div>
-
 <div class="bar">
   <div class="seg" id="view"><button data-q="1">Semaine Q1</button><button data-q="2">Semaine Q2</button></div>
   <label>Dernier jour de cours <input type="date" id="end" value="2027-07-02"></label>
 </div>
 <p class="tot" id="tot"></p>
 <div class="wrap"><div class="tt" id="tt"></div></div>
-
 <ul class="notes">
-  <li><b>Cours</b> : durée réelle de chaque cours (créneaux de 55 min). <b>Perm</b> : créneaux libres entre le premier et le dernier cours de la journée, pause déjeuner (12h10–13h05) comprise quand elle tombe entre deux cours.</li>
-  <li>Q1 / Q2 : semaines en alternance, la semaine du 14 décembre 2026 étant Q2. Le décompte continue de la même façon après chaque période de vacances.</li>
-  <li>Calendrier zone C : Toussaint 17/10–1/11, Noël 19/12–3/01, hiver 6–21/02, printemps 3–18/04, fériés 11/11, 29/03, Ascension 6/05 (+ pont du 7/05, supposé), 17/05. Fin des cours par défaut : vendredi 2 juillet 2027 (modifiable, en seconde ça finit souvent plus tôt).</li>
-  <li>Mardi matin, Physique-chimie et SVT (labos) sont comptés 1 h 30 chacun.</li>
+  <li><b>Ajouter une classe</b> : dépose son PDF (export de l’emploi du temps, même format) à la racine du dépôt, par exemple <code>2nd10.pdf</code>. Il apparaît dans le menu en haut ; la liste est lue sur GitHub, sinon ajoute le nom du fichier dans <code>PDFS</code> en haut du script ou dans un fichier <code>classes.json</code>.</li>
+  <li><b>Cours</b> : durée réelle de chaque cours. <b>Perm</b> : créneaux libres entre le premier et le dernier cours de la journée, pause déjeuner comprise. Un cours qui ne tombe pas pile sur un créneau (labos du mardi) est mesuré d’après sa taille dans le PDF.</li>
+  <li>Q1 / Q2 : semaines en alternance, la semaine du 14 décembre 2026 étant Q2 ; le décompte continue de la même façon après chaque période de vacances.</li>
+  <li>Calendrier zone C : Toussaint 17/10–1/11, Noël 19/12–3/01, hiver 6–21/02, printemps 3–18/04, fériés 11/11, 29/03, Ascension 6/05 (+ pont du 7/05, supposé), 17/05. Fin des cours par défaut : vendredi 2 juillet 2027 (modifiable ; en seconde ça finit souvent plus tôt).</li>
 </ul>
 </main>
-
 <script>
+// Lecture d’un emploi du temps (format « Index Education ») à partir de rectangles et de textes.
+// rects : [{x0,y0,x1,y1}] · items : [{s,x,y(ligne de base),w,h}] — origine en haut à gauche.
+const DAYRE=/^(lundi|mardi|mercredi|jeudi|vendredi)$/i, HRE=/^\d{1,2}h\d{2}$/;
+const TEACHRE=/^[A-ZÀ-Ý'’\-]+(?: [A-ZÀ-Ý'’\-]+)* [A-ZÀ-Ý]\.?$/;
+const NICE={"FRANCAIS":"Français","MATHEMATIQUES":"Mathématiques","HISTOIRE-GEOGRAPHIE":"Histoire-géo","PHYSIQUE-CHIMIE":"Physique-chimie","SCIENCES VIE & TERRE":"SVT","ANGLAIS LV1":"Anglais LV1","ESPAGNOL LV2":"Espagnol LV2","ED.PHYSIQUE & SPORT.":"EPS","SC. ECONO.& SOCIALES":"SES","ENS. MORAL & CIVIQUE":"EMC","SC.NUMERIQ.TECHNOL.":"SNT"};
+function nice(s){if(NICE[s])return NICE[s];const t=s.toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)}
+function hue(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h}
+function mins(t){const[a,b]=t.split("h");return +a*60+ +b}
+function median(a){a=[...a].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0}
+
+function lineify(its){
+ its=[...its].sort((a,b)=>a.y-b.y||a.x-b.x);
+ const lines=[];
+ for(const it of its){
+  let l=lines.find(L=>Math.abs(L.y-it.y)<1.6);
+  if(!l){l={y:it.y,its:[]};lines.push(l)}
+  l.its.push(it);
+ }
+ lines.sort((a,b)=>a.y-b.y);
+ return lines.map(l=>{
+  l.its.sort((a,b)=>a.x-b.x);let t="",end=null;
+  for(const it of l.its){if(end!==null&&it.x-end>1.2&&!t.endsWith(" ")&&!it.s.startsWith(" "))t+=" ";t+=it.s;end=it.x+it.w}
+  return t.replace(/\s+/g," ").trim();
+ }).filter(t=>/[A-Za-z0-9]/.test(t));
+}
+
+function buildSchedule(rects,items){
+ const sk=new Set();items=items.filter(i=>{const k=i.s+"|"+Math.round(i.x)+"|"+Math.round(i.y);if(sk.has(k))return false;sk.add(k);return true});
+ const days=items.filter(i=>DAYRE.test(i.s.trim())).map(i=>({n:i.s.trim().toLowerCase(),cx:i.x+i.w/2})).sort((a,b)=>a.cx-b.cx);
+ if(days.length<5)throw new Error("jours introuvables");
+ const colW=(days[4].cx-days[0].cx)/4,left=days[0].cx-colW/2,right=left+5*colW;
+ const labs=items.filter(i=>HRE.test(i.s.trim())&&i.x+i.w/2<left).sort((a,b)=>a.y-b.y);
+ const n=Math.floor(labs.length/2);if(n<2)throw new Error("créneaux introuvables");
+ const slots=[];for(let i=0;i<n;i++)slots.push([mins(labs[2*i].s.trim()),mins(labs[2*i+1].s.trim())]);
+ const pitch=labs[2].y-labs[0].y;
+ let top=labs[0].y-labs[0].h;
+ // rectangles de cours
+ const seen=new Set(),R=[];
+ for(const r of rects){
+  const w=r.x1-r.x0,h=r.y1-r.y0;
+  if(w<colW*.3||h<pitch*.45||r.x0<left-3||r.x1>right+3||r.y0<top-pitch*.6)continue;
+  const k=[r.x0,r.y0,r.x1,r.y1].map(v=>Math.round(v)).join();
+  if(seen.has(k))continue;seen.add(k);R.push(r);
+ }
+ // calage fin de la grille sur les bords des rectangles
+ const res=[];R.forEach(r=>[r.y0,r.y1].forEach(y=>{const v=(y-top)/pitch*2;res.push((v-Math.round(v))/2*pitch)}));
+ top+=median(res);
+ const L=slots[0][1]-slots[0][0];
+ const P=y=>Math.min(n,Math.max(0,Math.round((y-top)/pitch*2)/2));
+ const T=(p,end)=>{if(Number.isInteger(p))return end?slots[p-1][1]:slots[Math.min(p,n-1)][0];const i=Math.floor(p);return Math.round(slots[i][0]+(p-i)*(slots[i][1]-slots[i][0]))};
+ const courses=[];
+ for(const r of R){
+  const ins=items.filter(it=>{const cx=it.x+it.w/2,cy=it.y-it.h*.35;return cx>r.x0-1&&cx<r.x1+1&&cy>r.y0-1&&cy<r.y1+1});
+  if(!ins.length)continue;
+  let week=0;const body=[];
+  for(const it of ins){const m=it.s.trim().match(/^Q([12])$/);if(m)week=+m[1];else if(it.s.trim())body.push(it)}
+  const lines=lineify(body);if(!lines.length)continue;
+  const ti=lines.findIndex(t=>TEACHRE.test(t));
+  let subj,teacher="",rest;
+  if(ti>0){subj=lines.slice(0,ti).join(" ");teacher=lines[ti];rest=lines.slice(ti+1)}
+  else{subj=lines[0];rest=lines.slice(1)}
+  rest=rest.filter(t=>!/^\[.*\]$/.test(t));
+  const room=rest.join(" ");
+  const p0=P(r.y0),p1=P(r.y1);if(p1<=p0)continue;
+  const s=T(p0,false),e=T(p1,true),dur=Math.round((p1-p0)*L);
+  for(let d=0;d<5;d++){
+   const ov=Math.min(r.x1,left+(d+1)*colW)-Math.max(r.x0,left+d*colW);
+   if(ov>colW*.35)courses.push([d,s,e,dur,nice(subj),room,week,teacher,hue(subj)]);
+  }
+ }
+ if(!courses.length)throw new Error("aucun cours trouvé");
+ return{slots,courses};
+}
+
+
 const $=s=>document.querySelector(s);
 const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
-const S=[[480,535],[540,595],[610,665],[670,725],[730,785],[790,845],[850,905],[910,965],[980,1035],[1040,1095]];
 const H=54;
-const SUB={
- num:["Sc. numériques & techno.",200,"Poulmaire C."],fr:["Français",50,"Pfister B."],
- ses:["SES",250,"Saadi D."],emc:["Ens. moral & civique",28,"Bouchoua N."],
- hg:["Histoire-géo",335,"Bouchoua N."],ma:["Mathématiques",10,"Reina J."],
- pc:["Physique-chimie",220,"Jeudi A."],svt:["SVT",100,"Houllier L."],
- an:["Anglais LV1",170,"Morcillo T."],es:["Espagnol LV2",280,"Taouss Ennouri O."],
- eps:["EPS",310,"Gazzini M."]};
-// jour, début, fin, durée (min), matière, salle, semaine (0 = toutes, 1 = Q1, 2 = Q2)
-const C=[
- [0,480,535,55,"num","D215/D216",2],[0,540,595,55,"num","D215/D216",0],
- [0,610,725,110,"fr","D012",0],[0,790,845,55,"ses","E103",0],
- [0,850,905,55,"emc","D208",2],[0,910,1035,110,"hg","D208",0],[0,1040,1095,55,"ma","D022",0],
- [1,480,570,90,"pc","Labo PH-CHI",0],[1,570,665,90,"svt","Labo bio",0],
- [1,670,725,55,"hg","E102",0],[1,790,845,55,"an","D112",0],
- [1,850,905,55,"es","D012",0],[1,980,1035,55,"ma","D018",0],
- [2,480,535,55,"ses","E103",1],[2,540,595,55,"an","D112",0],[2,610,725,110,"fr","E101",0],
- [3,540,595,55,"an","D112",0],[3,610,665,55,"pc","D014",1],[3,610,665,55,"fr","E103",2],
- [3,670,725,55,"es","C004",0],[3,910,965,55,"ma","D018",0],
- [4,540,595,55,"es","C004",1],[4,610,665,55,"pc","H103",0],
- [4,850,965,110,"eps","",0],[4,980,1035,55,"ma","D011",0]];
-const VAC=[["2026-10-17","2026-11-01","Toussaint"],["2026-12-19","2027-01-03","Noël"],["2027-02-06","2027-02-21","Hiver"],["2027-04-03","2027-04-18","Printemps"],["2027-07-03","2027-09-01","Été"]];
+const PDFS=["2nd10.pdf"]; // PDF tentés même si la liste GitHub est indisponible (tu peux en ajouter)
+const VAC=[["2026-10-17","2026-11-01","de la Toussaint"],["2026-12-19","2027-01-03","de Noël"],["2027-02-06","2027-02-21","d’hiver"],["2027-04-03","2027-04-18","de printemps"],["2027-07-03","2027-09-01","d’été"]];
 const HOL=["2026-11-11","2027-03-29","2027-05-06","2027-05-07","2027-05-17"];
 const ANCHOR={d:"2026-12-14",q:2}; // semaine du 14/12/2026 = Q2
-let end="2027-07-02",vq=null;
+let end="2027-07-02",vq=null,S=[],C=[],SCHEDS={},curName="";
+
+// emploi du temps intégré (secours si aucun PDF ne peut être lu)
+const BI={fr:["Français",50,"PFISTER B."],ses:["SES",250,"SAADI D."],hg:["Histoire-géo",335,"BOUCHOUA N."],ma:["Mathématiques",10,"REINA J."],pc:["Physique-chimie",220,"JEUDI A."],svt:["SVT",100,"HOULLIER L."],an:["Anglais LV1",170,"MORCILLO T."],es:["Espagnol LV2",280,"TAOUSS ENNOURI O."],eps:["EPS",310,"GAZZINI M."],num:["SNT",200,"POULMAIRE C."],emc:["EMC",28,"BOUCHOUA N."]};
+const BUILTIN={slots:[[480,535],[540,595],[610,665],[670,725],[730,785],[790,845],[850,905],[910,965],[980,1035],[1040,1095]],courses:[
+ [0,480,535,55,"num","D215/D216",2],[0,540,595,55,"num","D215/D216",0],[0,610,725,110,"fr","D012",0],[0,790,845,55,"ses","E103",0],
+ [0,850,905,55,"emc","D208",2],[0,910,1035,110,"hg","D208",0],[0,1040,1095,55,"ma","D022",0],
+ [1,480,568,83,"pc","Labo PH-CHI",0],[1,568,665,83,"svt","Labo bio",0],[1,670,725,55,"hg","E102",0],[1,790,845,55,"an","D112",0],[1,850,905,55,"es","D012",0],[1,980,1035,55,"ma","D018",0],
+ [2,480,535,55,"ses","E103",1],[2,540,595,55,"an","D112",0],[2,610,725,110,"fr","E101",0],
+ [3,540,595,55,"an","D112",0],[3,610,665,55,"pc","D014",1],[3,610,665,55,"fr","E103",2],[3,670,725,55,"es","C004",0],[3,910,965,55,"ma","D018",0],
+ [4,540,595,55,"es","C004",1],[4,610,665,55,"pc","H103",0],[4,850,965,110,"eps","",0],[4,980,1035,55,"ma","D011",0]].map(c=>[c[0],c[1],c[2],c[3],BI[c[4]][0],c[5],c[6],BI[c[4]][2],BI[c[4]][1]])};
 
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const mon=d=>add(d,-((d.getDay()+6)%7));
 const fmt=m=>{m=Math.round(m);return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
+const fmtS=t=>{t=Math.max(0,Math.floor(t));const j=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,"0");
+ return j?`${j} j ${h} h ${p(m)} min`:h?`${h} h ${p(m)} min ${p(s)} s`:`${m} min ${p(s)} s`};
 const tm=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
 const dl=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 
@@ -136,7 +217,7 @@ function range(a,b,now,td){
  for(let d=new Date(a);d<=b;d=add(d,1)){
   if(!isSchool(d))continue;
   const q=qOf(mon(d)),dw=d.getDay()-1,cs=courses(dw,q),ps=permSlots(dw,q);
-  const k=iso(d),t=iso(td),nm=k<t?"past":k==t?now.getHours()*60+now.getMinutes():null;
+  const k=iso(d),t=iso(td),nm=k<t?"past":k==t?now.getHours()*60+now.getMinutes()+now.getSeconds()/60:null;
   const cl=cs.reduce((s,c)=>s+lf(c[1],c[2],c[3],nm),0);
   r.c+=cs.reduce((s,c)=>s+c[3],0);r.cl+=cl;
   r.p+=ps.length*55;r.pl+=ps.reduce((s,i)=>s+lf(S[i][0],S[i][1],55,nm),0);
@@ -146,41 +227,55 @@ function range(a,b,now,td){
 }
 const pos=m=>{for(let i=0;i<S.length;i++){if(m<=S[i][1])return m>=S[i][0]?i+(m-S[i][0])/(S[i][1]-S[i][0]):i}return S.length};
 
-function card(t,sub,r,foot,prog){
- return `<div class="card"><h3>${t}</h3><p class="sub">${sub}</p><div class="nums"><div><b>${fmt(r.cl)}</b><span>de cours restantes</span></div><div class="pm"><b>${fmt(r.pl)}</b><span>de perm restantes</span></div></div>${prog===null?"":`<div class="prog"><i style="width:${Math.round(prog*100)}%"></i></div>`}<p class="foot">${foot}</p></div>`;
+function dayEvents(d){
+ if(!isSchool(d))return[];
+ const q=qOf(mon(d)),dw=d.getDay()-1,ev=courses(dw,q).map(c=>({s:c[1],e:c[2],t:"c",n:c[4],r:c[5],h:c[8],dur:c[3]}));
+ let g=null;
+ permSlots(dw,q).forEach(i=>{if(g&&S[i][0]-g.e<=20){g.e=S[i][1];g.dur+=55}else{g={s:S[i][0],e:S[i][1],t:"p",n:"Perm",r:"",dur:55};ev.push(g)}});
+ return ev.sort((a,b)=>a.s-b.s);
 }
 
-function status(now,td){
- const nm=now.getHours()*60+now.getMinutes(),nom=c=>SUB[c[4]][0]+(c[5]?" ("+c[5]+")":"");
- let cs=[];
- if(isSchool(td)){
-  const q=qOf(mon(td)),dw=td.getDay()-1,ps=permSlots(dw,q);cs=courses(dw,q);
-  const cur=cs.find(c=>c[1]<=nm&&nm<c[2]);
-  if(cur)return["live","En cours : "+nom(cur),`jusqu’à ${tm(cur[2])} · encore ${cur[2]-nm} min`];
-  const pi=ps.find(i=>S[i][0]<=nm&&nm<S[i][1]);
-  if(pi!==undefined)return["perm","Perm",`jusqu’à ${tm(S[pi][1])} · encore ${S[pi][1]-nm} min`];
-  const nx=cs.filter(c=>c[1]>nm).sort((a,b)=>a[1]-b[1])[0];
-  if(nx)return["next","Prochain cours : "+nom(nx),`à ${tm(nx[1])} · dans ${nx[1]-nm} min`];
+function live(){
+ const now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const ns=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),nm=ns/60;
+ const title=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ const ev=dayEvents(td);
+ let h=`<div class="th"><h2>Aujourd’hui · ${title}</h2><span>${now.toLocaleTimeString("fr-FR")}</span></div>`;
+ if(!ev.length){
+  let txt="";
+  for(let i=1;i<=40;i++){
+   const d=add(td,i);if(!isSchool(d))continue;
+   const e=dayEvents(d).find(x=>x.t=="c");
+   if(e){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,e.s);
+    txt=`<div class="big">${fmtS((t-now)/1000)}</div><div class="cap">avant le prochain cours : ${e.n}, ${d.toLocaleDateString("fr-FR",{weekday:"long"})} ${dl(d)} à ${tm(e.s)}</div>`;break}
+  }
+  $("#today").innerHTML=h+`<div class="lab">Pas de cours aujourd’hui</div>`+txt;return;
  }
- for(let i=1;i<=30;i++){
-  const d=add(td,i);if(!isSchool(d))continue;
-  const f=courses(d.getDay()-1,qOf(mon(d))).sort((a,b)=>a[1]-b[1])[0];
-  if(f)return["off","Plus de cours pour l’instant",`Prochain : ${nom(f)}, ${d.toLocaleDateString("fr-FR",{weekday:"long"})} ${dl(d)} à ${tm(f[1])}`];
- }
- return["off","Fin des cours",""];
+ const a=ev[0].s,b=Math.max(...ev.map(x=>x.e)),cur=ev.find(x=>x.s*60<=ns&&ns<x.e*60),nx=ev.find(x=>x.s*60>ns);
+ let cl=0,pl=0,ct=0,pt=0;
+ ev.forEach(x=>{const l=lf(x.s,x.e,x.dur,nm);if(x.t=="c"){cl+=l;ct+=x.dur}else{pl+=l;pt+=x.dur}});
+ let lab,big,cap;
+ if(cur){lab=cur.t=="c"?`En cours : ${cur.n}${cur.r?" ("+cur.r+")":""}`:"Perm en ce moment";big=fmtS(cur.e*60-ns);cap=cur.t=="c"?"avant la fin du cours":"avant la fin de la perm"}
+ else if(nx){lab="Pause";big=fmtS(nx.s*60-ns);cap="avant "+(nx.t=="c"?"le cours : "+nx.n:"la perm")}
+ else{lab="Journée terminée";big="✓";cap="plus aucun cours aujourd’hui"}
+ h+=`<div class="lab ${cur?cur.t:""}">${lab}</div><div class="big">${big}</div><div class="cap">${cap}</div>`;
+ h+=`<div class="chips"><div><b>${ns<b*60?fmtS(b*60-ns):"0 min 00 s"}</b><span>avant la fin de la journée (${tm(b)})</span></div><div><b>${fmtS(cl*60)}</b><span>de cours restantes (sur ${fmt(ct)})</span></div><div class="pm"><b>${fmtS(pl*60)}</b><span>de perm restantes (sur ${fmt(pt)})</span></div></div>`;
+ const sp=b-a,pc=v=>Math.min(100,Math.max(0,(v-a)/sp*100));
+ h+=`<div class="tl">${ev.map(x=>`<i class="${x.t}" style="left:${pc(x.s)}%;width:${pc(x.e)-pc(x.s)}%;${x.t=="c"?"--h:"+x.h:""}" title="${x.n} ${tm(x.s)}–${tm(x.e)}"></i>`).join("")}<u style="left:${pc(nm)}%"></u></div>`;
+ h+=`<div class="ev">${ev.map(x=>{const st=ns>=x.e*60?`<span class="dn">terminé</span>`:ns>=x.s*60?`<span class="on">encore ${fmtS(x.e*60-ns)}</span>`:`<span>dans ${fmtS(x.s*60-ns)}</span>`;
+  return `<div class="${x.t}${ns>=x.e*60?" done":""}"><em>${tm(x.s)}–${tm(x.e)}</em><b>${x.n}</b>${x.r?`<small>${x.r}</small>`:""}${st}</div>`}).join("")}</div>`;
+ $("#today").innerHTML=h;
+}
+
+function card(t,sub,r,foot,prog){
+ return `<div class="card"><h3>${t}</h3><p class="sub">${sub}</p><div class="nums"><div><b>${fmt(r.cl)}</b><span>de cours restantes</span></div><div class="pm"><b>${fmt(r.pl)}</b><span>de perm restantes</span></div></div>${prog===null?"":`<div class="prog"><i style="width:${Math.round(prog*100)}%"></i></div>`}<p class="foot">${foot}</p></div>`;
 }
 
 function update(){
  const now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  let ref=mon(td);if(td.getDay()==0||td.getDay()==6)ref=add(ref,7);
  while(!hasSchool(ref)&&ref<pd(end))ref=add(ref,7);
- const curQ=qOf(ref);
- if(!vq)vq=curQ;
-
- const st=status(now,td);
- $("#status").className="status "+st[0];
- $("#status").innerHTML=`<div class="dot"></div><div><b>${st[1]}</b><span>${st[2]}</span></div>`;
-
+ const curQ=qOf(ref);if(!vq)vq=curQ;
  const wk=range(ref,add(ref,4),now,td);
  const isNow=iso(mon(td))==iso(ref)&&td.getDay()>0&&td.getDay()<6;
  const nv=VAC.find(v=>iso(td)<v[0]);
@@ -189,38 +284,116 @@ function update(){
  const jr=r=>r.nl+" jour"+(r.nl>1?"s":"");
  $("#cards").innerHTML=
   card(isNow?"Cette semaine":"Semaine du "+dl(ref),"Semaine Q"+curQ,wk,"sur "+fmt(wk.c)+" de cours et "+fmt(wk.p)+" de perm au total",wk.c?1-wk.cl/wk.c:0)+
-  card(nv?"Jusqu’aux vacances de "+nv[2]:"Jusqu’à la fin des cours","jusqu’au "+dl(toV)+" · "+jr(rv)+" de cours",rv,"sur "+fmt(rv.c)+" de cours, semaine en cours incluse",null)+
+  card(nv?"Jusqu’aux vacances "+nv[2]:"Jusqu’à la fin des cours","jusqu’au "+dl(toV)+" · "+jr(rv)+" de cours",rv,"sur "+fmt(rv.c)+" de cours, semaine en cours incluse",null)+
   card("Jusqu’aux grandes vacances","jusqu’au "+dl(pd(end))+" · "+jr(ry)+" de cours",ry,"année faite à "+Math.round((1-ry.cl/ry.c)*100)+" %",1-ry.cl/ry.c);
-
  document.querySelectorAll("#view button").forEach(b=>b.classList.toggle("on",+b.dataset.q==vq));
  let tc=0,tp=0,html="<div></div>";
  for(let i=0;i<5;i++){
   const cs=courses(i,vq),ps=permSlots(i,vq),c=cs.reduce((s,x)=>s+x[3],0),p=ps.length*55;
   tc+=c;tp+=p;
-  const isT=iso(add(ref,i))==iso(td)&&vq==curQ;
-  html+=`<div class="hd${isT?" today":""}">${DAYS[i]}<small>${fmt(c)} · perm ${fmt(p)}</small></div>`;
+  html+=`<div class="hd${iso(add(ref,i))==iso(td)&&vq==curQ?" today":""}">${DAYS[i]}<small>${fmt(c)} · perm ${fmt(p)}</small></div>`;
  }
  html+=`<div class="axis" style="height:${S.length*H}px">${S.map((s,i)=>`<span style="top:${i*H}px">${tm(s[0])}</span>`).join("")}</div>`;
  for(let i=0;i<5;i++){
   const isT=iso(add(ref,i))==iso(td)&&vq==curQ;
-  const cs=courses(i,vq),ps=permSlots(i,vq);
   let h=`<div class="col${isT?" today":""}" style="height:${S.length*H}px">`;
-  ps.forEach(k=>h+=`<div class="p" style="top:${k*H+2}px;height:${H-4}px">${k==4?"Perm · déj.":"Perm"}</div>`);
-  cs.forEach(c=>{
-   const t=pos(c[1])*H+1,ht=(pos(c[2])-pos(c[1]))*H-2,s=SUB[c[4]];
-   h+=`<div class="b" style="--h:${s[1]};top:${t}px;height:${ht}px" title="${s[0]} – ${s[2]}"><b>${s[0]}</b>${c[5]?`<i>${c[5]}</i>`:""}${ht>=95?`<br><i>${s[2]}</i>`:""}${c[6]?`<em>Q${c[6]}</em>`:""}</div>`;
+  permSlots(i,vq).forEach(k=>h+=`<div class="p" style="top:${k*H+2}px;height:${H-4}px">Perm</div>`);
+  courses(i,vq).forEach(c=>{
+   const t=pos(c[1])*H+1,ht=(pos(c[2])-pos(c[1]))*H-2;
+   h+=`<div class="b" style="--h:${c[8]};top:${t}px;height:${ht}px" title="${c[4]} – ${c[7]}"><b>${c[4]}</b>${c[5]?`<i>${c[5]}</i>`:""}${ht>=95&&c[7]?`<br><i>${c[7]}</i>`:""}${c[6]?`<em>Q${c[6]}</em>`:""}</div>`;
   });
-  if(isT){const nm=now.getHours()*60+now.getMinutes();if(nm>=480&&nm<=1095)h+=`<div class="now" style="top:${pos(nm)*H}px"></div>`}
+  if(isT){const nm=now.getHours()*60+now.getMinutes();if(nm>=S[0][0]&&nm<=S[S.length-1][1])h+=`<div class="now" style="top:${pos(nm)*H}px"></div>`}
   html+=h+"</div>";
  }
  $("#tt").innerHTML=html;
  $("#tot").textContent=`Semaine Q${vq} : ${fmt(tc)} de cours · ${fmt(tp)} de perm (pause déjeuner comprise)`;
+ live();
 }
 
+// ---------- lecture des PDF (pdf.js) ----------
+async function parsePDF(buf){
+ const pdf=await pdfjsLib.getDocument({data:buf}).promise,page=await pdf.getPage(1),vp=page.getViewport({scale:1});
+ const items=(await page.getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>{
+  const[x,y]=vp.convertToViewportPoint(i.transform[4],i.transform[5]);return{s:i.str,x,y,w:i.width,h:i.height||Math.abs(i.transform[3])}});
+ const ol=await page.getOperatorList(),O=pdfjsLib.OPS,rects=[];
+ const mul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+ const fills=[O.fill,O.eoFill,O.fillStroke,O.eoFillStroke,O.closeFillStroke,O.closeEOFillStroke];
+ let ctm=[1,0,0,1,0,0],st=[],pend=[];
+ ol.fnArray.forEach((fn,i)=>{
+  const a=ol.argsArray[i];
+  if(fn==O.save)st.push(ctm.slice());
+  else if(fn==O.restore)ctm=st.pop()||ctm;
+  else if(fn==O.transform)ctm=mul(a,ctm);
+  else if(fn==O.paintFormXObjectBegin){st.push(ctm.slice());if(a&&a[0])ctm=mul(a[0],ctm)}
+  else if(fn==O.paintFormXObjectEnd)ctm=st.pop()||ctm;
+  else if(fn==O.constructPath){
+   let k=0;const co=a[1];
+   for(const op of a[0]){
+    if(op==O.rectangle){pend.push({r:[co[k],co[k+1],co[k+2],co[k+3]],m:ctm.slice()});k+=4}
+    else if(op==O.moveTo||op==O.lineTo)k+=2;else if(op==O.curveTo)k+=6;else if(op==O.curveTo2||op==O.curveTo3)k+=4;
+   }
+  }
+  else if(fills.includes(fn)){
+   pend.forEach(({r,m})=>{
+    const pt=(x,y)=>vp.convertToViewportPoint(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]);
+    const p=pt(r[0],r[1]),q=pt(r[0]+r[2],r[1]+r[3]);
+    rects.push({x0:Math.min(p[0],q[0]),y0:Math.min(p[1],q[1]),x1:Math.max(p[0],q[0]),y1:Math.max(p[1],q[1])});
+   });pend=[];
+  }
+  else if(fn==O.stroke||fn==O.closeStroke||fn==O.endPath)pend=[];
+ });
+ return buildSchedule(rects,items);
+}
+
+const pretty=n=>n.replace(/\.pdf$/i,"").replace(/[_]+/g," ").replace(/^(\d)(nde?|e|de)(\d+)$/i,"$1$2 $3");
+function addOption(name,label,sch){SCHEDS[name]=sch;const o=document.createElement("option");o.value=name;o.textContent=label;$("#cls").appendChild(o)}
+function choose(name){
+ if(!SCHEDS[name])return;curName=name;$("#cls").value=name;S=SCHEDS[name].slots;C=SCHEDS[name].courses;vq=null;
+ try{localStorage.setItem("edtCls",name)}catch(e){}
+ update();
+}
+async function discover(){
+ const names=new Set(PDFS);
+ try{
+  const h=location.hostname;
+  if(h.endsWith(".github.io")){
+   const owner=h.split(".")[0],seg=location.pathname.split("/")[1],repo=seg&&!/\./.test(seg)?seg:owner+".github.io";
+   const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+   if(r.ok)(await r.json()).forEach(f=>{if(/\.pdf$/i.test(f.name))names.add(f.name)});
+  }
+ }catch(e){}
+ try{const r=await fetch("classes.json");if(r.ok)(await r.json()).forEach(n=>names.add(n))}catch(e){}
+ return[...names];
+}
+async function init(){
+ const warn=[];
+ if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const names=await discover();
+  const res=await Promise.all(names.map(async n=>{
+   let r;try{r=await fetch(encodeURI(n))}catch(e){return null}
+   if(!r.ok)return null;
+   try{return[n,await parsePDF(await r.arrayBuffer())]}catch(e){warn.push(n+" ("+e.message+")");return null}
+  }));
+  res.filter(Boolean).sort((a,b)=>a[0].localeCompare(b[0],"fr",{numeric:true})).forEach(([n,s])=>addOption(n,pretty(n),s));
+ }else warn.push("lecteur PDF indisponible (connexion ?)");
+ if(!Object.keys(SCHEDS).length)addOption("_builtin","2nde 10 (version intégrée)",BUILTIN);
+ let sv="";try{sv=localStorage.getItem("edtCls")||""}catch(e){}
+ choose(SCHEDS[sv]?sv:Object.keys(SCHEDS)[0]);
+ if(warn.length)$("#warn").textContent="Impossible de lire : "+warn.join(", ");
+}
+$("#file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const s=await parsePDF(await f.arrayBuffer());const n="file:"+f.name;if(!SCHEDS[n])addOption(n,pretty(f.name)+" (fichier)",s);else SCHEDS[n]=s;choose(n);$("#warn").textContent=""}
+ catch(err){$("#warn").textContent="Lecture impossible : "+err.message}
+};
+$("#cls").onchange=e=>choose(e.target.value);
 document.querySelectorAll("#view button").forEach(b=>b.onclick=()=>{vq=+b.dataset.q;update()});
 $("#end").onchange=e=>{if(e.target.value){end=e.target.value;update()}};
-update();
+init();
+setInterval(live,1000);
 setInterval(update,30000);
+
 </script>
 </body>
 </html>
