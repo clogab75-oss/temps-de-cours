@@ -29,3 +29,12 @@
 [data-theme=dark] .hd.today{color:#0e1020}
 [data-theme=dark] .hd.today small{color:rgba(14,16,32,.75)}
 [data-theme=dark] code{color:#c7c5ff}
+
+/* prof absent (marquage manuel) */
+.er:not(.ep){cursor:pointer}
+.hint{margin:-6px 4px 14px;color:var(--mut);font-size:12.5px}
+.er.abs{background:#fef3c7}
+.er.abs b{text-decoration:line-through;opacity:.7}
+.abs-tag{font-size:11.5px;font-weight:700;color:#b45309;background:#fde68a;border-radius:999px;padding:1px 9px}
+[data-theme=dark] .er.abs{background:#3b2f10}
+[data-theme=dark] .abs-tag{color:#fcd34d;background:#5a4413}
