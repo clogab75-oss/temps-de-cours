@@ -43,6 +43,32 @@
    return ev.sort((x,y)=>x.s-y.s);
   };
 
+  // ---- « prof absent » : touche un cours du jour pour le marquer (gardé sur cet appareil, jusqu'à la fin de la journée) ----
+  const today=$("#today"),hint=document.createElement("p");
+  hint.className="hint";hint.textContent="Touche un cours d’aujourd’hui pour le marquer « prof absent ».";
+  today.after(hint);
+  const load=()=>{try{const o=JSON.parse(localStorage.getItem("edtAbs")||"{}"),t=iso(new Date()),r={};
+   for(const k in o)if(k.startsWith(t))r[k]=1;return r}catch(e){return{}}};
+  const save=o=>{try{localStorage.setItem("edtAbs",JSON.stringify(o))}catch(e){}};
+  const keyOf=row=>iso(new Date())+"|"+row.querySelector("em").textContent+"|"+row.querySelector("b").textContent;
+  const isCourse=row=>row.querySelector("em")&&!row.classList.contains("ep")&&row.querySelector("b").textContent!=="Récré";
+  function mark(){
+   const abs=load();
+   today.querySelectorAll(".er").forEach(row=>{
+    if(!isCourse(row))return;
+    const on=!!abs[keyOf(row)];
+    row.classList.toggle("abs",on);
+    const tag=row.querySelector(".abs-tag");
+    if(on&&!tag){const s=document.createElement("span");s.className="abs-tag";s.textContent="prof absent";row.querySelector("b").after(s)}
+    if(!on&&tag)tag.remove();
+   });
+  }
+  new MutationObserver(mark).observe(today,{childList:true});
+  today.addEventListener("click",e=>{
+   const row=e.target.closest(".er");if(!row||!isCourse(row))return;
+   const abs=load(),k=keyOf(row);abs[k]?delete abs[k]:abs[k]=1;save(abs);mark();
+  });
+
   // ---- compte à rebours dans le titre de l'onglet ----
   setInterval(()=>{
    try{
