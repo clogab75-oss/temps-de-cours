@@ -1,0 +1,5 @@
+1. Dépose tous ces fichiers à la racine du dépôt temps-de-cours (à côté de index.html).
+2. Dans index.html, à côté de tes lignes extras, ajoute :
+   <link rel="stylesheet" href="extras2.css">
+   <script src="extras2.js"></script>
+3. Si tu modifies un fichier plus tard, change edt-v1 en edt-v2 dans sw.js.
