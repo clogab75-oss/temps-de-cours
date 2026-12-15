@@ -1,6 +1,7 @@
 // Extras 2 : prochain cours, vue « jour » sur mobile (swipe), légende, détail d'un cours, export agenda,
 // compte à rebours vacances/fériés, impression, partage QR, appli installable (PWA).
 (function(){
+ if(window.__edt2)return;window.__edt2=1;
  const Q=s=>document.querySelector(s);
  const DN=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"],DS=["Lun","Mar","Mer","Jeu","Ven"];
  const HN={"2026-11-11":"Armistice","2027-03-29":"Lundi de Pâques","2027-05-06":"Ascension","2027-05-07":"Pont de l’Ascension","2027-05-17":"Lundi de Pentecôte"};

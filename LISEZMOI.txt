@@ -1,5 +1,7 @@
-1. Dépose tous ces fichiers à la racine du dépôt temps-de-cours (à côté de index.html).
-2. Dans index.html, à côté de tes lignes extras, ajoute :
-   <link rel="stylesheet" href="extras2.css">
-   <script src="extras2.js"></script>
-3. Si tu modifies un fichier plus tard, change edt-v1 en edt-v2 dans sw.js.
+Mise à jour de l'emploi du temps — rien à modifier dans index.html.
+
+1. Décompresse ce zip sur ton ordinateur (ne l'envoie pas tel quel sur GitHub).
+2. Sur GitHub, dans le dépôt temps-de-cours : Add file > Upload files, et envoie les 7 fichiers
+   (extras.js remplace l'ancien ; les autres sont nouveaux). Puis Commit changes.
+3. Attends 1 à 3 minutes (onglet Actions : coche verte), puis ouvre le site et recharge sans cache (Ctrl+Maj+R).
+4. Installer l'appli : Android/Chrome = menu ⋮ > Installer l'application ; iPhone/Safari = Partager > Sur l'écran d'accueil.

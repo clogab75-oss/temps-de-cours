@@ -79,3 +79,6 @@
   },1000);
  });
 })();
+
+// ---- charge les extras 2 (prochain cours, vue jour mobile, agenda, PWA…) sans toucher à index.html ----
+document.write('<link rel="stylesheet" href="extras2.css"><script src="extras2.js"><\/script>');
